@@ -17,6 +17,13 @@
   - `html2pdf.js` — генерация PDF из области предпросмотра.
   - `lucide-react` — иконки интерфейса.
 - **Интеграции:** Google Identity Services (OAuth 2.0) + Google Drive API v3 (scope: `https://googleapis.com`). Ключ хранится в локальном файле `.env` в переменной `VITE_GOOGLE_CLIENT_ID` (в Git не коммитится).
+- **ОС и IDE:** Windows, VS Code, локальный путь `D:\Projects\doc-generator`.
+- **Frontend:** React + Vite + Tailwind CSS v4 (`@tailwindcss/vite`).
+- **Хостинг и деплой:** Netlify (`https://netlify.app`), автоматическая сборка (`npm run build` -> `dist`) при пуше в ветку `main`.
+- **Переменные окружения (`.env` локально и в настройках Netlify):**
+  - `VITE_GOOGLE_CLIENT_ID` — идентификатор OAuth 2.0 клиента.
+  - `VITE_ALLOWED_EMAIL` — единственный разрешенный Google-аккаунт для входа в интерфейс.
+- **Авторизация:** при открытии проверяется сессия в `sessionStorage` (`docgen_auth_email`). До успешной проверки email через Google OAuth рабочая форма и реквизиты скрыты.
 
 ## 3. Структура файлов проекта
 - `index.html` — базовая HTML-разметка приложения.
@@ -36,6 +43,9 @@
   - `formatMoney(numInput)` -> формат `300,00`
   - `generateWordDoc()`, `generatePdfDoc()`
 - `src/googleDrive.js` — загрузка GIS-скрипта (через `atob`), OAuth-авторизация, создание папки на Google Диске (`{clientShortName}_№{actNumber}`) и мультипарт-загрузка всех 3 `.docx` файлов.
+- `src/LoginScreen.jsx` — экран блокировки доступа с кнопкой входа через Google (`loginWithGoogle`).
+- `src/App.jsx` — проверка прав доступа (после инициализации всех хуков состояния).
+- `src/googleDrive.js` — добавлены функции `loginWithGoogle()` (проверка профиля через `userinfo`) и `getSubfolders()` (получение дерева папок Диска).
 
 ## 4. Словарь тегов для Word-шаблонов (`{...}`)
 - `{docNumber}` — номер договора (напр. `б/н`)
