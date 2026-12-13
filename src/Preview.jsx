@@ -8,24 +8,32 @@ export default function Preview({ formData, printRef }) {
       <div className="flex gap-2 mb-3 print:hidden">
         <button
           onClick={() => setActiveTab('contract')}
-          className={`px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
             activeTab === 'contract' ? 'bg-blue-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'
           }`}
         >
-          Предпросмотр: Договор
+          Договор
+        </button>
+        <button
+          onClick={() => setActiveTab('protocol')}
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+            activeTab === 'protocol' ? 'bg-blue-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'
+          }`}
+        >
+          Протокол № {formData.protocolNumber}
         </button>
         <button
           onClick={() => setActiveTab('act')}
-          className={`px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
             activeTab === 'act' ? 'bg-blue-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'
           }`}
         >
-          Предпросмотр: Акт № {formData.actNumber}
+          Акт № {formData.actNumber}
         </button>
       </div>
 
       <div ref={printRef} className="bg-white p-8 md:p-12 rounded-xl shadow-sm text-xs text-slate-900 leading-normal font-serif">
-        {activeTab === 'contract' ? (
+        {activeTab === 'contract' && (
           <div>
             <h2 className="text-center font-bold text-sm uppercase mb-3">
               ДОГОВОР НА ОКАЗАНИЕ ЭКСКУРСИОННЫХ УСЛУГ № {formData.docNumber}
@@ -42,16 +50,20 @@ export default function Preview({ formData, printRef }) {
               9.1. Договор вступает в силу с момента его подписания Сторонами и действует до <strong>{formData.validUntil}</strong>.
             </p>
           </div>
-        ) : (
+        )}
+
+        {(activeTab === 'protocol' || activeTab === 'act') && (
           <div>
             <h2 className="text-center font-bold text-sm uppercase">
-              АКТ СДАЧИ-ПРИЕМКИ ОКАЗАННЫХ УСЛУГ № {formData.actNumber} от {formData.actDate}
+              {activeTab === 'protocol'
+                ? `ПРОТОКОЛ СОГЛАСОВАНИЯ ЦЕНЫ № ${formData.protocolNumber} от ${formData.protocolDate}`
+                : `АКТ СДАЧИ-ПРИЕМКИ ОКАЗАННЫХ УСЛУГ № ${formData.actNumber} от ${formData.actDate}`}
             </h2>
             <p className="text-center text-xs mb-4">
               к Договору на оказание экскурсионных услуг № {formData.docNumber} от {formData.docDateShort}
             </p>
             <p className="mb-3 text-justify indent-6">
-              ИП Игнатович Сергей Викторович («Исполнитель») с одной стороны и <strong>{formData.clientFullName}</strong> («Заказчик»), в лице <strong>{formData.clientSignatoryGenitive}</strong>, действующей на основании <strong>{formData.clientBasis}</strong>, с другой стороны, подписали настоящий акт о том, что Исполнитель оказал Заказчику следующие услуги:
+              ИП Игнатович Сергей Викторович («Исполнитель») с одной стороны и <strong>{formData.clientFullName}</strong> («Заказчик»), в лице <strong>{formData.clientSignatoryGenitive}</strong>, действующей на основании <strong>{formData.clientBasis}</strong>, с другой стороны, {activeTab === 'protocol' ? 'достигли соглашения о договорной цене:' : 'подписали настоящий акт об оказании услуг:'}
             </p>
             <div className="grid grid-cols-12 border border-slate-400 text-[11px] my-3">
               <div className="col-span-1 border-r border-b border-slate-400 p-1.5 font-bold text-center">№</div>
