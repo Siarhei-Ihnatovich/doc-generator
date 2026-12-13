@@ -1,8 +1,11 @@
-import React from 'react';
-import { FileText, Printer, Download } from 'lucide-react';
+import React, { useState } from 'react';
+import { FileText, Printer, Download, CloudUpload } from 'lucide-react';
 import { generateWordDoc, generatePdfDoc } from './utils';
+import { savePackageToGoogleDrive } from './googleDrive';
 
 export default function ActionsPanel({ formData, printRef }) {
+  const [driveStatus, setDriveStatus] = useState('');
+
   return (
     <div className="pt-2 border-t space-y-2">
       <div className="grid grid-cols-3 gap-2">
@@ -28,6 +31,16 @@ export default function ActionsPanel({ formData, printRef }) {
           <FileText size={14} /> Акт
         </button>
       </div>
+
+      <button
+        type="button"
+        disabled={Boolean(driveStatus)}
+        onClick={() => savePackageToGoogleDrive(formData, setDriveStatus)}
+        className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 text-white py-2 px-3 rounded-lg text-xs font-semibold cursor-pointer"
+      >
+        <CloudUpload size={16} />
+        {driveStatus || 'Сохранить пакет на Google Диск'}
+      </button>
 
       <div className="grid grid-cols-2 gap-2">
         <button
