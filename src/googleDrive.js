@@ -33,14 +33,13 @@ export async function authorizeAndGetFolders() {
       scope: DRIVE_SCOPES,
       callback: async (res) => {
         if (res.error) return reject(new Error(res.error));
-        const token = res.access_token;
-        const q = encodeURIComponent("mimeType='application/vnd.google-apps.folder' and 'root' in parents and trashed=false");
-        const r = await fetch(`${DRIVE_FILES_API}?q=${q}&fields=files(id,name)&orderBy=name&pageSize=100`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = await r.json();
-        if (!r.ok) return reject(new Error(data.error?.message || 'Ошибка получения папок'));
-        resolve({ token, folders: data.files || [] });
+        try {
+          const token = res.access_token;
+          const folders = await getSubfolders(token, 'root');
+          resolve({ token, folders });
+        } catch (err) {
+          reject(err);
+        }
       },
     });
     tokenClient.requestAccessToken();
