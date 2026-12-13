@@ -24,6 +24,20 @@ function loadGoogleScript() {
   });
 }
 
+export async function getSubfolders(token, parentId = 'root') {
+  const q = encodeURIComponent(
+    `'${parentId}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false`
+  );
+  const url = `${DRIVE_FILES_API}?q=${q}&fields=files(id,name)&orderBy=name`;
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.error?.message || 'Ошибка загрузки папок');
+  return json.files || [];
+}
+
+
 export async function authorizeAndGetFolders() {
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
   if (!clientId) throw new Error('Не найден VITE_GOOGLE_CLIENT_ID в .env');
