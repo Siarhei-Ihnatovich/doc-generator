@@ -35,9 +35,7 @@ export default function App() {
     const allowedEmail = (import.meta.env.VITE_ALLOWED_EMAIL || '').trim().toLowerCase();
   const [userEmail, setUserEmail] = useState(() => sessionStorage.getItem('docgen_auth_email') || '');
 
-  if (!userEmail || userEmail.toLowerCase() !== allowedEmail) {
-    return <LoginScreen onSuccess={setUserEmail} />;
-  }
+  
 
   const [rawDocDate, setRawDocDate] = useState(TODAY);
   const [rawProtocolDate, setRawProtocolDate] = useState(TODAY);
@@ -47,6 +45,10 @@ export default function App() {
 
   const printRef = useRef();
 
+  if (!userEmail || userEmail.toLowerCase() !== allowedEmail) {
+    return <LoginScreen onSuccess={setUserEmail} />;
+  }
+  
   const handleDocDate = (e) => {
     const val = e.target.value;
     setRawDocDate(val);
