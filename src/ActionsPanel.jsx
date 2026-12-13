@@ -1,36 +1,60 @@
 import React, { useState } from 'react';
-import { FileText, Printer, Download, CloudUpload, FolderCheck } from 'lucide-react';
+import { FileText, Printer, Download, CloudUpload, FolderCheck, Folder, ChevronRight } from 'lucide-react';
 import { generateWordDoc, generatePdfDoc } from './utils';
-import { authorizeAndGetFolders, uploadPackage } from './googleDrive';
+import { authorizeAndGetFolders, getSubfolders, uploadPackage } from './googleDrive';
 
 export default function ActionsPanel({ formData, printRef }) {
   const [driveStatus, setDriveStatus] = useState('');
   const [driveAuth, setDriveAuth] = useState(null);
-  const [selectedFolder, setSelectedFolder] = useState('');
+  const [folderPath, setFolderPath] = useState([{ id: '', name: 'Мой диск' }]);
   const [createSubfolder, setCreateSubfolder] = useState(true);
 
-  const handleDriveClick = async () => {
+    const handleDriveClick = async () => {
     try {
-      setDriveStatus('Подключение к Google...');
-      const authData = await authorizeAndGetFolders();
-      setDriveAuth(authData);
+      setDriveStatus('Подключение...');
+      const auth = await authorizeAndGetFolders();
+      setDriveAuth(auth);
+      setFolderPath([{ id: '', name: 'Мой диск' }]);
       setDriveStatus('');
-    } catch (err) {
+    } catch (e) {
       setDriveStatus('');
-      alert('Ошибка: ' + err.message);
+      alert('Ошибка: ' + e.message);
+    }
+  };
+
+  const openFolder = async (folder) => {
+    setDriveStatus('Загрузка...');
+    try {
+      const sub = await getSubfolders(driveAuth.token, folder.id);
+      setDriveAuth({ ...driveAuth, folders: sub });
+      setFolderPath([...folderPath, folder]);
+    } finally {
+      setDriveStatus('');
+    }
+  };
+
+  const goBack = async (idx) => {
+    const target = folderPath[idx];
+    setDriveStatus('Загрузка...');
+    try {
+      const sub = await getSubfolders(driveAuth.token, target.id || 'root');
+      setDriveAuth({ ...driveAuth, folders: sub });
+      setFolderPath(folderPath.slice(0, idx + 1));
+    } finally {
+      setDriveStatus('');
     }
   };
 
   const handleConfirmUpload = async () => {
-    if (!driveAuth) return;
     try {
-      await uploadPackage(driveAuth.token, selectedFolder, createSubfolder, formData, setDriveStatus);
-      setDriveStatus('');
+      const currentId = folderPath[folderPath.length - 1].id;
+      await uploadPackage(driveAuth.token, currentId, createSubfolder, formData, setDriveStatus);
       setDriveAuth(null);
-      alert('Готово! Все 3 документа успешно загружены на Google Диск.');
-    } catch (err) {
+      alert('Готово! Пакет загружен.');
+    } catch (e) {
+      alert('Ошибка: ' + e.message);
+    } finally {
       setDriveStatus('');
-      alert('Ошибка загрузки: ' + err.message);
     }
   };
 
@@ -59,14 +83,31 @@ export default function ActionsPanel({ formData, printRef }) {
         </button>
       ) : (
         <div className="bg-emerald-50 border border-emerald-200 p-3 rounded-lg space-y-2">
-          <label className="block text-xs font-semibold text-emerald-900">Выберите папку на Google Диске:</label>
-          <select value={selectedFolder} onChange={(e) => setSelectedFolder(e.target.value)}
-            className="w-full rounded border border-emerald-300 bg-white px-2 py-1.5 text-xs">
-            <option value="">-- Корневая папка (Мой диск) --</option>
-            {driveAuth.folders.map((f) => (
-              <option key={f.id} value={f.id}>{f.name}</option>
+                    <div className="flex flex-wrap items-center gap-1 text-xs font-semibold text-emerald-900">
+            {folderPath.map((item, i) => (
+              <React.Fragment key={i}>
+                {i > 0 && <ChevronRight size={12} />}
+                <button type="button" onClick={() => goBack(i)} className="hover:underline cursor-pointer">
+                  {item.name}
+                </button>
+              </React.Fragment>
             ))}
-          </select>
+          </div>
+
+          <div className="max-h-36 overflow-y-auto bg-white border border-emerald-300 rounded divide-y">
+            {driveAuth.folders.length === 0 ? (
+              <div className="p-2 text-xs text-slate-400">Вложенных папок нет</div>
+            ) : (
+              driveAuth.folders.map((f) => (
+                <button key={f.id} type="button" onClick={() => openFolder(f)}
+                  className="w-full flex items-center gap-2 px-2 py-1.5 text-xs text-left hover:bg-emerald-50 cursor-pointer">
+                  <Folder size={14} className="text-emerald-600 shrink-0" />
+                  <span className="truncate">{f.name}</span>
+                </button>
+              ))
+            )}
+          </div>
+
           <label className="flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
             <input type="checkbox" checked={createSubfolder} onChange={(e) => setCreateSubfolder(e.target.checked)} />
             Создать внутри подпапку для этого заказа
