@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { formatRussianDate, formatShortDate, numberToWordsRu, formatMoney } from './utils';
 import FormPanel from './FormPanel';
 import Preview from './Preview';
+import LoginScreen from './LoginScreen';
 
 const TODAY = new Date().toISOString().split('T')[0];
 
@@ -31,6 +32,13 @@ const EMPTY_FORM = {
 };
 
 export default function App() {
+    const allowedEmail = (import.meta.env.VITE_ALLOWED_EMAIL || '').trim().toLowerCase();
+  const [userEmail, setUserEmail] = useState(() => sessionStorage.getItem('docgen_auth_email') || '');
+
+  if (!userEmail || userEmail.toLowerCase() !== allowedEmail) {
+    return <LoginScreen onSuccess={setUserEmail} />;
+  }
+
   const [rawDocDate, setRawDocDate] = useState(TODAY);
   const [rawProtocolDate, setRawProtocolDate] = useState(TODAY);
   const [rawActDate, setRawActDate] = useState(TODAY);
