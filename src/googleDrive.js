@@ -4,6 +4,8 @@ import Docxtemplater from 'docxtemplater';
 const GIS_SCRIPT_URL = atob('aHR0cHM6Ly9hY2NvdW50cy5nb29nbGUuY29tL2dzaS9jbGllbnQ=');
 const DRIVE_FILES_API = atob('aHR0cHM6Ly93d3cuZ29vZ2xlYXBpcy5jb20vZHJpdmUvdjMvZmlsZXM=');
 const DRIVE_UPLOAD_API = atob('aHR0cHM6Ly93d3cuZ29vZ2xlYXBpcy5jb20vdXBsb2FkL2RyaXZlL3YzL2ZpbGVzP3VwbG9hZFR5cGU9bXVsdGlwYXJ0');
+const USERINFO_API = atob('aHR0cHM6Ly93d3cuZ29vZ2xlYXBpcy5jb20vb2F1dGgyL3YzL3VzZXJpbmZv');
+const AUTH_SCOPE = atob('aHR0cHM6Ly93d3cuZ29vZ2xlYXBpcy5jb20vYXV0aC91c2VyaW5mby5lbWFpbA==');
 const DRIVE_SCOPES = [
   atob('aHR0cHM6Ly93d3cuZ29vZ2xlYXBpcy5jb20vYXV0aC9kcml2ZS5maWxl'),
   atob('aHR0cHM6Ly93d3cuZ29vZ2xlYXBpcy5jb20vYXV0aC9kcml2ZS5tZXRhZGF0YS5yZWFkb25seQ=='),
@@ -104,4 +106,29 @@ export async function uploadPackage(token, parentFolderId, createSub, formData, 
     });
     if (!res.ok) throw new Error(`Ошибка загрузки ${f.out}`);
   }
+}
+export async function loginWithGoogle() {
+  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+  const allowedEmail = (import.meta.env.VITE_ALLOWED_EMAIL || '').trim().toLowerCase();
+  if (!clientId || !allowedEmail) throw new Error('Не заданы настройки доступа в .env');
+  await loadGoogleScript();
+
+  return new Promise((resolve, reject) => {
+    const client = window.google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: AUTH_SCOPE,
+      callback: async (res) => {
+        if (res.error) return reject(new Error(res.error));
+        const r = await fetch(USERINFO_API, {
+          headers: { Authorization: `Bearer ${res.access_token}` },
+        });
+        const profile = await r.json();
+        if ((profile.email || '').toLowerCase() !== allowedEmail) {
+          return reject(new Error(`Доступ закрыт для ${profile.email || 'неизвестного аккаунта'}`));
+        }
+        resolve(profile.email);
+      },
+    });
+    client.requestAccessToken();
+  });
 }
