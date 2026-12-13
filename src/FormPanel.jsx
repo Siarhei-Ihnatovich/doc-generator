@@ -7,11 +7,20 @@ export default function FormPanel({
   rawProtocolDate, onProtocolDate,
   rawActDate, onActDate,
   rawSum, onSumChange,
-  onChange, printRef
+  onChange, onReset, printRef
 }) {
   return (
     <div className="lg:col-span-5 bg-white p-5 rounded-xl shadow-sm space-y-3 print:hidden h-fit">
-      <h1 className="text-base font-bold text-slate-800 border-b pb-2">1. Параметры пакета документов</h1>
+      <div className="flex items-center justify-between border-b pb-2">
+        <h1 className="text-base font-bold text-slate-800">1. Параметры пакета документов</h1>
+        <button
+          type="button"
+          onClick={onReset}
+          className="text-xs text-slate-500 hover:text-rose-600 underline cursor-pointer"
+        >
+          Очистить всё
+        </button>
+      </div>
 
       <div className="grid grid-cols-3 gap-2">
         <div>
