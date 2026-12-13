@@ -36,7 +36,7 @@ export default function Preview({ formData, printRef }) {
           containerRef.current.innerHTML = '';
           await renderAsync(filledBlob, containerRef.current, null, {
             inWrapper: false,
-            ignoreWidth: false,
+            ignoreWidth: true,
             breakPages: true,
           });
         }
@@ -86,7 +86,7 @@ export default function Preview({ formData, printRef }) {
         </div>
       )}
 
-      <div ref={printRef} className="bg-white rounded-xl shadow-sm overflow-x-auto p-4">
+      <div ref={printRef} className="bg-white rounded-xl shadow-sm overflow-x-auto p-2">
         <div ref={containerRef} />
       </div>
     </div>
