@@ -34,7 +34,7 @@ export async function authorizeAndGetFolders() {
       callback: async (res) => {
         if (res.error) return reject(new Error(res.error));
         const token = res.access_token;
-        const q = encodeURIComponent("mimeType='application/vnd.google-apps.folder' and trashed=false");
+        const q = encodeURIComponent("mimeType='application/vnd.google-apps.folder' and 'root' in parents and trashed=false");
         const r = await fetch(`${DRIVE_FILES_API}?q=${q}&fields=files(id,name)&orderBy=name&pageSize=100`, {
           headers: { Authorization: `Bearer ${token}` },
         });
